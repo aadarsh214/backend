@@ -21,7 +21,7 @@ export class PaymentsService {
 
     if (config.payments.stripe.secretKey) {
       this.stripe = new Stripe(config.payments.stripe.secretKey, {
-        apiVersion: '2024-11-20.acacia',
+        apiVersion: '2023-10-16',
       });
       logger.info('Stripe initialized');
     }
@@ -156,10 +156,19 @@ export class PaymentsService {
   /**
    * Handle successful payment
    */
-  async handlePaymentSuccess(providerId: string, provider: 'razorpay' | 'stripe') {
-    // Update transaction
-    const transaction = await prisma.transaction.update({
+  async handlePaymentSuccess(providerId: string, _provider: 'razorpay' | 'stripe') {
+    // Find transaction first
+    const transaction = await prisma.transaction.findFirst({
       where: { providerId },
+    });
+
+    if (!transaction) {
+      throw new AppError(404, 'Transaction not found');
+    }
+
+    // Update transaction
+    await prisma.transaction.update({
+      where: { id: transaction.id },
       data: { status: 'completed' },
     });
 
@@ -180,8 +189,18 @@ export class PaymentsService {
    * Handle failed payment
    */
   async handlePaymentFailure(providerId: string) {
-    const transaction = await prisma.transaction.update({
+    // Find transaction first
+    const transaction = await prisma.transaction.findFirst({
       where: { providerId },
+    });
+
+    if (!transaction) {
+      throw new AppError(404, 'Transaction not found');
+    }
+
+    // Update transaction
+    await prisma.transaction.update({
+      where: { id: transaction.id },
       data: { status: 'failed' },
     });
 

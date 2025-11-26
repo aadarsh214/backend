@@ -122,7 +122,7 @@ export class MatchService {
     });
 
     // Generate match results with AI reasoning
-    const matches: MatchResult[] = await Promise.all(
+    const matches = await Promise.all(
       candidateResults.map(async (result) => {
         const candidateId = result.id.replace('candidate_', '');
         const candidate = candidates.find((c) => c.id === candidateId);
@@ -142,13 +142,13 @@ export class MatchService {
             id: candidate.id,
             name: candidate.user.name,
             skills: candidate.skills,
-            aiSummary: candidate.aiSummary || undefined,
+            aiSummary: candidate.aiSummary,
           },
         };
       })
     );
 
-    return matches.filter((m) => m !== null) as MatchResult[];
+    return matches.filter((m): m is NonNullable<typeof m> => m !== null) as MatchResult[];
   }
 
   /**

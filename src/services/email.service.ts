@@ -1,11 +1,10 @@
-import { config } from '../config';
 import { logger } from '../lib/logger';
 
 export class EmailService {
   /**
    * Send verification email
    */
-  async sendVerificationEmail(email: string, name: string, verificationLink: string) {
+  async sendVerificationEmail(email: string, _name: string, verificationLink: string) {
     // TODO: Implement actual email sending using nodemailer or email service
     logger.info(`Sending verification email to ${email}`);
     logger.debug(`Verification link: ${verificationLink}`);
@@ -46,7 +45,7 @@ export class EmailService {
   /**
    * Send welcome email
    */
-  async sendWelcomeEmail(email: string, name: string) {
+  async sendWelcomeEmail(email: string, _name: string) {
     logger.info(`Sending welcome email to ${email}`);
 
     // Mock implementation

@@ -35,7 +35,7 @@ export function createApp() {
   app.use('/api', routes);
 
   // Root endpoint
-  app.get('/', (req, res) => {
+  app.get('/', (_req, res) => {
     res.json({
       name: 'RemoteIQ API',
       version: '1.0.0',

@@ -27,11 +27,12 @@ export class PaymentsController {
   /**
    * POST /api/payments/webhook/razorpay
    */
-  razorpayWebhook = asyncHandler(async (req: Request, res: Response) => {
+  razorpayWebhook = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const signature = req.headers['x-razorpay-signature'] as string;
 
     if (!signature) {
-      return res.status(400).json({ error: 'Missing signature' });
+      res.status(400).json({ error: 'Missing signature' });
+      return;
     }
 
     // Verify webhook signature
@@ -39,7 +40,8 @@ export class PaymentsController {
 
     if (!isValid) {
       logger.warn('Invalid Razorpay webhook signature');
-      return res.status(400).json({ error: 'Invalid signature' });
+      res.status(400).json({ error: 'Invalid signature' });
+      return;
     }
 
     const event = req.body.event;
@@ -60,11 +62,12 @@ export class PaymentsController {
   /**
    * POST /api/payments/webhook/stripe
    */
-  stripeWebhook = asyncHandler(async (req: Request, res: Response) => {
+  stripeWebhook = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const signature = req.headers['stripe-signature'] as string;
 
     if (!signature) {
-      return res.status(400).json({ error: 'Missing signature' });
+      res.status(400).json({ error: 'Missing signature' });
+      return;
     }
 
     // Verify and construct event

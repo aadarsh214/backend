@@ -7,12 +7,13 @@ import { AuthPayload } from '../types';
 /**
  * Middleware to verify JWT token and attach user to request
  */
-export async function authenticate(req: Request, res: Response, next: NextFunction) {
+export async function authenticate(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const authHeader = req.headers.authorization;
     
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return res.status(401).json({ error: 'No token provided' });
+      res.status(401).json({ error: 'No token provided' });
+      return;
     }
     
     const token = authHeader.substring(7);
@@ -34,19 +35,22 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
     });
     
     if (!user) {
-      return res.status(401).json({ error: 'User not found' });
+      res.status(401).json({ error: 'User not found' });
+      return;
     }
     
     req.user = user as any;
     next();
   } catch (error) {
     if (error instanceof jwt.JsonWebTokenError) {
-      return res.status(401).json({ error: 'Invalid token' });
+      res.status(401).json({ error: 'Invalid token' });
+      return;
     }
     if (error instanceof jwt.TokenExpiredError) {
-      return res.status(401).json({ error: 'Token expired' });
+      res.status(401).json({ error: 'Token expired' });
+      return;
     }
-    return res.status(500).json({ error: 'Authentication failed' });
+    res.status(500).json({ error: 'Authentication failed' });
   }
 }
 
@@ -54,13 +58,15 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
  * Middleware factory to require specific role(s)
  */
 export function requireRole(...roles: string[]) {
-  return (req: Request, res: Response, next: NextFunction) => {
+  return (req: Request, res: Response, next: NextFunction): void => {
     if (!req.user) {
-      return res.status(401).json({ error: 'Authentication required' });
+      res.status(401).json({ error: 'Authentication required' });
+      return;
     }
     
     if (!roles.includes(req.user.role)) {
-      return res.status(403).json({ error: `Access denied. Required role: ${roles.join(' or ')}` });
+      res.status(403).json({ error: `Access denied. Required role: ${roles.join(' or ')}` });
+      return;
     }
     
     next();
@@ -70,7 +76,7 @@ export function requireRole(...roles: string[]) {
 /**
  * Optional authentication - doesn't fail if no token
  */
-export async function optionalAuth(req: Request, res: Response, next: NextFunction) {
+export async function optionalAuth(req: Request, _res: Response, next: NextFunction): Promise<void> {
   try {
     const authHeader = req.headers.authorization;
     

@@ -1,6 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
 import { profileService } from '../services/profile.service';
-import { logger } from '../lib/logger';
 
 export class ProfileController {
   private normalizeUsername(username: string) {
@@ -155,14 +154,15 @@ export class ProfileController {
   /**
    * Resolve old username to the current one
    */
-  async resolveOldUsername(req: Request, res: Response, next: NextFunction) {
+  async resolveOldUsername(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const { oldUsername } = req.params;
       const normalizedOld = this.normalizeUsername(oldUsername);
       const result = await profileService.resolveOldUsername(normalizedOld);
 
       if (!result) {
-        return res.status(404).json({ error: 'Profile not found' });
+        res.status(404).json({ error: 'Profile not found' });
+        return;
       }
 
       // Return JSON helper for frontend; could also set Location header for redirects

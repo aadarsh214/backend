@@ -264,6 +264,7 @@ export class JobsService {
       data: {
         jobId: data.jobId,
         candidateId: candidate.id,
+        userId: candidate.userId,
         coverLetter: data.coverLetter,
         resumeUrl: data.resumeUrl,
       },

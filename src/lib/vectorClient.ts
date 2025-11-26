@@ -63,18 +63,18 @@ class MockVectorClient implements VectorClient {
  * Pinecone Vector Client
  */
 class PineconeVectorClient implements VectorClient {
-  async upsert(id: string, vector: number[], metadata?: Record<string, unknown>): Promise<void> {
+  async upsert(_id: string, _vector: number[], _metadata?: Record<string, unknown>): Promise<void> {
     // TODO: Implement Pinecone integration
     logger.warn('Pinecone integration not implemented, using mock mode');
     throw new Error('Pinecone not implemented');
   }
 
-  async query(vector: number[], topK: number): Promise<VectorResult[]> {
+  async query(_vector: number[], _topK: number): Promise<VectorResult[]> {
     logger.warn('Pinecone integration not implemented, using mock mode');
     throw new Error('Pinecone not implemented');
   }
 
-  async delete(id: string): Promise<void> {
+  async delete(_id: string): Promise<void> {
     logger.warn('Pinecone integration not implemented, using mock mode');
     throw new Error('Pinecone not implemented');
   }

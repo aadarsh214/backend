@@ -6,7 +6,7 @@ export class SitemapController {
   /**
    * GET /api/sitemap.xml
    */
-  generateSitemap = asyncHandler(async (req: Request, res: Response) => {
+  generateSitemap = asyncHandler(async (_req: Request, res: Response) => {
     const jobs = await prisma.job.findMany({
       select: {
         slug: true,
@@ -46,7 +46,7 @@ export class SitemapController {
   /**
    * GET /api/rss
    */
-  generateRSS = asyncHandler(async (req: Request, res: Response) => {
+  generateRSS = asyncHandler(async (_req: Request, res: Response) => {
     const jobs = await prisma.job.findMany({
       include: {
         company: {
@@ -88,7 +88,7 @@ export class SitemapController {
   /**
    * GET /api/json
    */
-  generateJSON = asyncHandler(async (req: Request, res: Response) => {
+  generateJSON = asyncHandler(async (_req: Request, res: Response) => {
     const jobs = await prisma.job.findMany({
       include: {
         company: {
@@ -128,7 +128,7 @@ export class SitemapController {
   /**
    * GET /api/txt
    */
-  generateTXT = asyncHandler(async (req: Request, res: Response) => {
+  generateTXT = asyncHandler(async (_req: Request, res: Response) => {
     const jobs = await prisma.job.findMany({
       include: {
         company: {

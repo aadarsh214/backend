@@ -258,7 +258,7 @@ export class ProfileService {
       throw new Error('Profile not found');
     }
 
-    const contactRequest = await prismaAny.contactRequest.create({
+    await prismaAny.contactRequest.create({
       data: {
         profileId: profile.id,
         name: data.name,
