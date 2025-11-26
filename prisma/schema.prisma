@@ -1,0 +1,236 @@
+// Prisma schema for RemoteOk with MongoDB
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String             @id @default(auto()) @map("_id") @db.ObjectId
+  name             String
+  email            String             @unique
+  username         String?            @unique
+  password         String
+  role             String             // candidate, employer, admin
+  verified         Boolean            @default(false)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  applications     Application[]
+  candidate        Candidate?
+  company          Company?
+  transactions     Transaction[]
+  profile          Profile?
+  following        Follow[]           @relation("UserFollowing")
+  followers        Follow[]           @relation("UserFollowers")
+  sentMessages     Message[]          @relation("MessageSender")
+
+  @@map("users")
+}
+
+model Company {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @unique @db.ObjectId
+  name      String
+  website   String?
+  logo      String?
+  verified  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobs      Job[]
+
+  @@map("companies")
+}
+
+model Job {
+  id           String        @id @default(auto()) @map("_id") @db.ObjectId
+  title        String
+  slug         String        @unique
+  description  String
+  requirements String?
+  benefits     String?
+  tags         String[]
+  employmentType String?
+  primaryTag     String?
+  locationType   String?
+  regions        String[]
+  countries      String[]
+  salaryMin    Int?
+  salaryMax    Int?
+  currency     String        @default("INR")
+  location     String?
+  remote       Boolean       @default(true)
+  featured     Boolean       @default(false)
+  applyUrl           String?
+  applyEmail         String?
+  companyName        String?
+  companyTwitter     String?
+  companyPrivateEmail String?
+  invoiceEmail       String?
+  invoiceAddress     String?
+  invoiceNotes       String?
+  feedback           String?
+  status             String        @default("draft")
+  promotionOptions   Json?
+  companyId    String        @db.ObjectId
+  company      Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  expiresAt    DateTime?
+  applications Application[]
+  vectorId     String?       // Reference to vector DB embedding
+
+  @@map("jobs")
+}
+
+model Candidate {
+  id           String        @id @default(auto()) @map("_id") @db.ObjectId
+  userId       String        @unique @db.ObjectId
+  resumeUrl    String?
+  skills       String[]
+  experience   String?
+  bio          String?
+  vectorId     String?       // Reference to vector DB embedding
+  aiSummary    String?
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  applications Application[]
+
+  @@map("candidates")
+}
+
+model Application {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  jobId       String    @db.ObjectId
+  candidateId String    @db.ObjectId
+  userId      String    @db.ObjectId
+  coverLetter String?
+  resumeUrl   String?
+  status      String    @default("applied") // applied, reviewed, shortlisted, rejected, accepted
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  job         Job       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  candidate   Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([jobId, candidateId])
+  @@map("applications")
+}
+
+model Transaction {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId     String   @db.ObjectId
+  provider   String   // razorpay, stripe
+  providerId String?  // payment_id from provider
+  amount     Int      // in smallest currency unit (paise for INR, cents for USD)
+  currency   String   @default("INR")
+  status     String   // pending, completed, failed, refunded
+  metadata   Json?    // store job_id or other related data
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("transactions")
+}
+
+model Profile {
+  id                     String           @id @default(auto()) @map("_id") @db.ObjectId
+  userId                 String           @unique @db.ObjectId
+  username               String           @unique
+  displayName            String?
+  bio                    String?
+  avatarUrl              String?
+  location               String?
+  residency              String?
+  nationality            String?
+  emailNotifications     Boolean          @default(true)
+  gender                 String?
+  skills                 String[]
+  languages              String[]
+  preferredPayCurrency   String?          @default("USD")
+  preferredPayMin        Int?
+  hourlyPayMin           Int?
+  hourlyCurrency         String?          @default("USD")
+  preferredTimezones     String[]
+  available              Boolean          @default(false)
+  availableFrom          DateTime?
+  badges                 Json?
+  employment             Json?
+  sideProjects           Json?
+  education              Json?
+  ideasBugsCount         Int              @default(0)
+  contactUrl             String?
+  website                String?
+  telegram               String?
+  github                 String?
+  twitter                String?
+  linkedin               String?
+  nomadList              String?
+  instagram              String?
+  lastSeen               DateTime?
+  signedUp               DateTime         @default(now())
+  createdAt              DateTime         @default(now())
+  updatedAt              DateTime         @updatedAt
+  user                   User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contactRequests        ContactRequest[]
+  receivedMessages       Message[]        @relation("ProfileMessages")
+  usernameChanges        UsernameChange[]
+
+  @@map("profiles")
+}
+
+model Follow {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  followerId  String   @db.ObjectId
+  followingId String   @db.ObjectId
+  createdAt   DateTime @default(now())
+  follower    User     @relation("UserFollowing", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User     @relation("UserFollowers", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, followingId])
+  @@map("follows")
+}
+
+model ContactRequest {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  profileId String   @db.ObjectId
+  name      String
+  email     String
+  message   String
+  resumeUrl String?
+  createdAt DateTime @default(now())
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@map("contact_requests")
+}
+
+model Message {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  fromUserId  String   @db.ObjectId
+  toProfileId String   @db.ObjectId
+  subject     String
+  message     String
+  read        Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  sender      User     @relation("MessageSender", fields: [fromUserId], references: [id], onDelete: Cascade)
+  profile     Profile  @relation("ProfileMessages", fields: [toProfileId], references: [id], onDelete: Cascade)
+
+  @@map("messages")
+}
+
+model UsernameChange {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  profileId  String   @db.ObjectId
+  oldUsername String
+  newUsername String
+  createdAt  DateTime @default(now())
+  profile    Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId, createdAt])
+  @@map("username_changes")
+}
