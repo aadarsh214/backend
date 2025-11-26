@@ -1,0 +1,27 @@
+services:
+  # Web Service
+  - type: web
+    name: remoteiq-backend
+    env: node
+    plan: free
+    buildCommand: "npm install && npm run build"
+    startCommand: "npm run start"
+    healthCheckPath: /health
+    
+    # Auto-deploy settings
+    autoDeploy: true
+    
+    # Environment variables (can be set in Render dashboard)
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+
+# Build configuration
+build:
+  # Use the Dockerfile if present, otherwise use buildCommand
+  dockerfilePath: ./Dockerfile
+  
+  # Build context directory
+  context: .
